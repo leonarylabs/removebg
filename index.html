@@ -108,6 +108,11 @@ button:disabled{
  transition:width .2s;
 }
 
+#retry{
+ display:none;
+ margin-bottom:16px;
+}
+
 #download{
  display:none;
  margin-top:15px;
@@ -170,6 +175,10 @@ footer{
 
 <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
 
+<button id="retry">Coba Muat Ulang AI</button>
+
+<br>
+
 <button id="process" disabled>
  Hapus Background
 </button>
@@ -194,10 +203,28 @@ footer{
 const fileInput = document.getElementById("file");
 const choose = document.getElementById("choose");
 const processBtn = document.getElementById("process");
+const retryBtn = document.getElementById("retry");
 const preview = document.getElementById("preview");
 const statusText = document.getElementById("status");
 const download = document.getElementById("download");
 const barfill = document.getElementById("barfill");
+
+// Sumber library & model. Jika satu gagal ("Failed to fetch"),
+// otomatis mencoba sumber berikutnya.
+const LIB_URLS = [
+ "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2",
+ "https://fastly.jsdelivr.net/npm/@huggingface/transformers@3.0.2",
+ "https://gcore.jsdelivr.net/npm/@huggingface/transformers@3.0.2",
+ "https://unpkg.com/@huggingface/transformers@3.0.2/dist/transformers.js",
+ "https://esm.sh/@huggingface/transformers@3.0.2"
+];
+
+const MODEL_HOSTS = [
+ "https://huggingface.co/",
+ "https://hf-mirror.com/"
+];
+
+const MAX_SIDE = 2048; // sisi terpanjang maksimum saat diproses
 
 let selectedFile = null;
 let resultUrl = null;
@@ -208,12 +235,40 @@ function updateButton(){
  processBtn.disabled = !(selectedFile && ai);
 }
 
+async function importLib(){
+
+ let lastError = null;
+
+ for(const url of LIB_URLS){
+
+  try{
+
+   statusText.textContent =
+    "Memuat library AI dari "+new URL(url).host+"...";
+
+   return await import(url);
+
+  }catch(error){
+
+   console.warn("Library gagal dari",url,error);
+   lastError = error;
+
+  }
+
+ }
+
+ throw new Error(
+  "Library AI tidak bisa diunduh dari semua sumber ("+
+  (lastError && lastError.message || "Failed to fetch")+
+  "). Cek koneksi atau coba jaringan lain."
+ );
+
+}
+
 // Memuat library dan model AI satu kali.
 async function loadAI(){
 
- const lib = await import(
-  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2"
- );
+ const lib = await importLib();
 
  const {AutoModel,AutoProcessor,RawImage,env} = lib;
 
@@ -246,35 +301,61 @@ async function loadAI(){
 
  };
 
- const model = await AutoModel.from_pretrained(
-  "briaai/RMBG-1.4",
-  {
-   config:{model_type:"custom"},
-   device:"wasm",
-   dtype:"q8",
-   progress_callback
-  }
- );
+ const processorConfig = {
+  do_normalize:true,
+  do_pad:false,
+  do_rescale:true,
+  do_resize:true,
+  image_mean:[0.5,0.5,0.5],
+  feature_extractor_type:"ImageFeatureExtractor",
+  image_std:[1,1,1],
+  resample:2,
+  rescale_factor:0.00392156862745098,
+  size:{width:1024,height:1024}
+ };
 
- const processor = await AutoProcessor.from_pretrained(
-  "briaai/RMBG-1.4",
-  {
-   config:{
-    do_normalize:true,
-    do_pad:false,
-    do_rescale:true,
-    do_resize:true,
-    image_mean:[0.5,0.5,0.5],
-    feature_extractor_type:"ImageFeatureExtractor",
-    image_std:[1,1,1],
-    resample:2,
-    rescale_factor:0.00392156862745098,
-    size:{width:1024,height:1024}
-   }
-  }
- );
+ let lastError = null;
 
- return {model,processor,RawImage};
+ for(const host of MODEL_HOSTS){
+
+  try{
+
+   env.remoteHost = host;
+
+   statusText.textContent =
+    "Mengunduh model AI dari "+new URL(host).host+"...";
+
+   const model = await AutoModel.from_pretrained(
+    "briaai/RMBG-1.4",
+    {
+     config:{model_type:"custom"},
+     device:"wasm",
+     dtype:"q8",
+     progress_callback
+    }
+   );
+
+   const processor = await AutoProcessor.from_pretrained(
+    "briaai/RMBG-1.4",
+    {config:processorConfig}
+   );
+
+   return {model,processor,RawImage};
+
+  }catch(error){
+
+   console.warn("Model gagal dari",host,error);
+   lastError = error;
+
+  }
+
+ }
+
+ throw new Error(
+  "Model AI tidak bisa diunduh ("+
+  (lastError && lastError.message || "Failed to fetch")+
+  ")."
+ );
 
 }
 
@@ -282,6 +363,8 @@ async function loadAI(){
 function startLoading(){
 
  if(aiPromise) return aiPromise;
+
+ retryBtn.style.display = "none";
 
  aiPromise = loadAI().then(result=>{
 
@@ -304,8 +387,9 @@ function startLoading(){
   console.error("LOAD AI ERROR:",error);
 
   statusText.textContent =
-   "Gagal memuat AI: "+(error.message||String(error))+
-   ". Muat ulang halaman untuk mencoba lagi.";
+   "Gagal memuat AI: "+(error.message||String(error));
+
+  retryBtn.style.display = "inline-block";
 
   throw error;
 
@@ -315,7 +399,11 @@ function startLoading(){
 
 }
 
-// Menghaluskan tepi mask agar hasil lebih rapi.
+retryBtn.addEventListener("click",()=>{
+ startLoading().catch(()=>{});
+});
+
+// Menghaluskan tepi mask agar hasil rapi.
 function refine(a){
 
  const lo = 24;
@@ -330,24 +418,129 @@ function refine(a){
 
 }
 
+// Menghapus bercak kecil yang terpisah dari objek utama,
+// sehingga hanya area subjek yang tersisa.
+function keepMainObjects(alpha,w,h){
+
+ const n = w*h;
+ const labels = new Int32Array(n);
+ const sizes = [0];
+ const stack = new Int32Array(n);
+
+ let count = 0;
+
+ for(let s=0;s<n;s++){
+
+  if(alpha[s] <= 128 || labels[s] !== 0) continue;
+
+  count++;
+
+  let top = 0;
+  let size = 0;
+
+  stack[top++] = s;
+  labels[s] = count;
+
+  while(top > 0){
+
+   const p = stack[--top];
+
+   size++;
+
+   const x = p % w;
+
+   if(x > 0 && alpha[p-1] > 128 && !labels[p-1]){
+    labels[p-1] = count; stack[top++] = p-1;
+   }
+
+   if(x < w-1 && alpha[p+1] > 128 && !labels[p+1]){
+    labels[p+1] = count; stack[top++] = p+1;
+   }
+
+   if(p >= w && alpha[p-w] > 128 && !labels[p-w]){
+    labels[p-w] = count; stack[top++] = p-w;
+   }
+
+   if(p < n-w && alpha[p+w] > 128 && !labels[p+w]){
+    labels[p+w] = count; stack[top++] = p+w;
+   }
+
+  }
+
+  sizes.push(size);
+
+ }
+
+ if(count <= 1) return;
+
+ const biggest = Math.max(...sizes);
+ const minSize = biggest * 0.03;
+
+ for(let i=0;i<n;i++){
+
+  const l = labels[i];
+
+  if(l !== 0 && sizes[l] < minSize){
+   alpha[i] = 0;
+  }
+
+ }
+
+}
+
 // Memproses gambar menjadi PNG transparan.
 async function removeBackground(file){
 
  const {model,processor,RawImage} = ai;
 
- const url = URL.createObjectURL(file);
+ // Satu sumber gambar untuk AI dan hasil akhir,
+ // dengan orientasi EXIF yang benar, supaya mask pas di area subjek.
+ const bitmap = await createImageBitmap(
+  file,
+  {imageOrientation:"from-image"}
+ );
 
- let image;
+ let w = bitmap.width;
+ let h = bitmap.height;
+
+ const big = Math.max(w,h);
+
+ if(big > MAX_SIDE){
+  const s = MAX_SIDE/big;
+  w = Math.round(w*s);
+  h = Math.round(h*s);
+ }
+
+ const canvas = document.createElement("canvas");
+
+ canvas.width = w;
+ canvas.height = h;
+
+ const ctx = canvas.getContext("2d",{willReadFrequently:true});
+
+ if(!ctx){
+  throw new Error("Browser tidak mendukung Canvas.");
+ }
 
  try{
 
-  image = await RawImage.fromURL(url);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bitmap,0,0,w,h);
 
  }finally{
 
-  URL.revokeObjectURL(url);
+  bitmap.close();
 
  }
+
+ const pixels = ctx.getImageData(0,0,w,h);
+
+ const image = new RawImage(
+  new Uint8ClampedArray(pixels.data),
+  w,
+  h,
+  4
+ ).rgb();
 
  const {pixel_values} = await processor(image);
 
@@ -357,49 +550,18 @@ async function removeBackground(file){
 
  const mask = await RawImage.fromTensor(
   output[0].mul(255).to("uint8")
- ).resize(image.width,image.height);
+ ).resize(w,h);
 
- const canvas = document.createElement("canvas");
+ const alpha = new Uint8Array(w*h);
 
- canvas.width = image.width;
- canvas.height = image.height;
-
- const ctx = canvas.getContext("2d");
-
- if(!ctx){
-  throw new Error("Browser tidak mendukung Canvas.");
+ for(let i=0;i<alpha.length;i++){
+  alpha[i] = refine(mask.data[i]);
  }
 
- const bitmap = await createImageBitmap(file);
+ keepMainObjects(alpha,w,h);
 
- try{
-
-  ctx.drawImage(
-   bitmap,
-   0,
-   0,
-   canvas.width,
-   canvas.height
-  );
-
- }finally{
-
-  bitmap.close();
-
- }
-
- const pixels = ctx.getImageData(
-  0,
-  0,
-  canvas.width,
-  canvas.height
- );
-
- // Gunakan mask AI sebagai transparansi.
- for(let i=0;i<mask.data.length;i++){
-
-  pixels.data[4*i+3] = refine(mask.data[i]);
-
+ for(let i=0;i<alpha.length;i++){
+  pixels.data[4*i+3] = alpha[i];
  }
 
  ctx.putImageData(pixels,0,0);
@@ -480,7 +642,6 @@ processBtn.addEventListener("click",async()=>{
   statusText.textContent =
    "AI sedang menghapus background...";
 
-  // Beri waktu browser menampilkan status sebelum proses berat.
   await new Promise(r=>setTimeout(r,30));
 
   const result = await removeBackground(selectedFile);
