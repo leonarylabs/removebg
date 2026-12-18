@@ -44,6 +44,12 @@ footer{text-align:center;padding:30px;color:#7f879f}
 
 <img id="preview" alt="Pratinjau gambar">
 
+<div style="max-width:430px;margin:10px auto;text-align:left;color:#aeb4ca;font-size:14px;line-height:1.9">
+<label><input type="checkbox" id="optHQ"> Kualitas tinggi (model ±175 MB, lebih lambat)</label><br>
+<label><input type="checkbox" id="optIsland" checked> Buang objek kecil yang terpisah</label><br>
+<label>Ketegasan tepi: <input type="range" id="optEdge" min="0" max="100" value="60"></label>
+</div>
+
 <div id="status">Pilih gambar untuk memulai.</div>
 
 <button id="process" disabled>Hapus Background</button>
@@ -56,7 +62,7 @@ footer{text-align:center;padding:30px;color:#7f879f}
 <pre id="diagOut" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171c32;border-radius:10px;padding:14px;color:#cfd6f5;font-size:13px;display:none"></pre>
 </section>
 
-<footer>RemoveBG Studio · AI Background Remover · build v3-transformers</footer>
+<footer>RemoveBG Studio · AI Background Remover · build v4-refine</footer>
 
 <script type="module">
 
@@ -71,9 +77,55 @@ let selectedFile = null;
 let originalUrl = null;
 let resultUrl = null;
 let ai = null; // { model, processor, RawImage }
+let aiDtype = null;
+
+// Perhalus mask: pertegas tepi dan buang pulau kecil yang terpisah.
+function refineMask(maskData, w, h, edge, removeIslands) {
+ const n = w * h;
+ const a = new Uint8ClampedArray(n);
+ const wd = Math.max(0.02, 0.5 * (1 - edge / 100));
+ const lo = 0.5 - wd, hi = 0.5 + wd;
+
+ for (let i = 0; i < n; i++) {
+  let t = (maskData[i] / 255 - lo) / (hi - lo);
+  t = Math.min(1, Math.max(0, t));
+  a[i] = Math.round(t * t * (3 - 2 * t) * 255);
+ }
+
+ if (removeIslands && n <= 25000000) {
+  const T = 16;
+  const labels = new Int32Array(n);
+  const stack = new Int32Array(n);
+  let cur = 0, best = 0, bestSize = 0;
+
+  for (let s = 0; s < n; s++) {
+   if (a[s] < T || labels[s]) continue;
+   cur++;
+   let sp = 0, size = 0;
+   stack[sp++] = s;
+   labels[s] = cur;
+   while (sp) {
+    const p = stack[--sp];
+    size++;
+    const x = p % w;
+    let q;
+    if (x > 0)     { q = p - 1; if (a[q] >= T && !labels[q]) { labels[q] = cur; stack[sp++] = q; } }
+    if (x < w - 1) { q = p + 1; if (a[q] >= T && !labels[q]) { labels[q] = cur; stack[sp++] = q; } }
+    if (p >= w)    { q = p - w; if (a[q] >= T && !labels[q]) { labels[q] = cur; stack[sp++] = q; } }
+    if (p < n - w) { q = p + w; if (a[q] >= T && !labels[q]) { labels[q] = cur; stack[sp++] = q; } }
+   }
+   if (size > bestSize) { bestSize = size; best = cur; }
+  }
+
+  for (let i = 0; i < n; i++) {
+   if (labels[i] && labels[i] !== best) a[i] = 0;
+  }
+ }
+ return a;
+}
 
 // Muat library + model (hanya sekali).
-async function loadAI() {
+async function loadAI(dtype) {
  const lib = await import(
   "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2"
  );
@@ -94,7 +146,7 @@ async function loadAI() {
  const model = await AutoModel.from_pretrained("briaai/RMBG-1.4", {
   config: { model_type: "custom" },
   device: "wasm",
-  dtype: "q8",
+  dtype: dtype,
   progress_callback
  });
 
@@ -117,7 +169,7 @@ async function loadAI() {
 }
 
 // Hapus background, kembalikan Blob PNG transparan.
-async function removeBackground(file) {
+async function removeBackground(file, opts) {
  const { model, processor, RawImage } = ai;
 
  const url = URL.createObjectURL(file);
@@ -143,9 +195,12 @@ async function removeBackground(file) {
  const bitmap = await createImageBitmap(file);
  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
+ const alpha = refineMask(
+  mask.data, canvas.width, canvas.height, opts.edge, opts.islands
+ );
  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
- for (let i = 0; i < mask.data.length; i++) {
-  pixels.data[4 * i + 3] = mask.data[i];
+ for (let i = 0; i < alpha.length; i++) {
+  pixels.data[4 * i + 3] = alpha[i];
  }
  ctx.putImageData(pixels, 0, 0);
 
@@ -222,13 +277,18 @@ processBtn.addEventListener("click", async () => {
  download.style.display = "none";
 
  try {
-  if (!ai) {
+  const wantDtype = document.getElementById("optHQ").checked ? "fp32" : "q8";
+  if (!ai || aiDtype !== wantDtype) {
    statusText.textContent = "Memuat AI. Pertama kali agak lama...";
-   ai = await loadAI();
+   ai = await loadAI(wantDtype);
+   aiDtype = wantDtype;
   }
 
   statusText.textContent = "Memproses gambar...";
-  const result = await removeBackground(selectedFile);
+  const result = await removeBackground(selectedFile, {
+   edge: Number(document.getElementById("optEdge").value),
+   islands: document.getElementById("optIsland").checked
+  });
 
   if (resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl = URL.createObjectURL(result);
