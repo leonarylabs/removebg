@@ -6,332 +6,686 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d1020">
 <title>RemoveBG Studio - AI Background Remover</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0d1020;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px 7%;border-bottom:1px solid #252b40}
-.logo{font-size:22px;font-weight:bold}
-.logo span{color:#7c8cff}
-main{width:min(900px,92%);margin:35px auto}
-.intro{text-align:center;margin-bottom:28px}
-.intro h1{font-size:30px;margin-bottom:10px}
-.intro p{color:#aab1c5;line-height:1.6}
-.upload{display:block;border:2px dashed #424b69;border-radius:16px;padding:35px 15px;text-align:center;background:#151b2e;cursor:pointer}
-.upload:hover{border-color:#8290ff}
-.upload strong{display:block;margin-bottom:8px}
-.upload small{color:#aab1c5}
-.upload input{display:none}
-.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:22px}
-.panel{background:#151b2e;border:1px solid #29314b;border-radius:14px;overflow:hidden;min-width:0}
-.panel-title{padding:13px;font-size:14px;color:#cbd2e8;border-bottom:1px solid #29314b}
-.preview{min-height:220px;display:flex;align-items:center;justify-content:center;padding:10px;background-color:#101626;background-image:linear-gradient(45deg,#202a40 25%,transparent 25%),linear-gradient(-45deg,#202a40 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#202a40 75%),linear-gradient(-45deg,transparent 75%,#202a40 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
-.preview img,.preview canvas{display:block;max-width:100%;max-height:420px;object-fit:contain}
-.placeholder{color:#7f8aa7;font-size:13px;text-align:center}
-.actions{display:flex;gap:12px;margin-top:22px}
-button{flex:1;border:0;border-radius:10px;padding:15px;font-size:15px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-#removeBtn{color:white;background:#5969ed}
-#downloadBtn{color:white;background:#168b68}
-#message{text-align:center;color:#aab1c5;font-size:13px;min-height:22px;margin-top:15px;line-height:1.5;overflow-wrap:anywhere}
-footer{text-align:center;color:#68728d;font-size:12px;padding:25px}
-@media(max-width:600px){
-.intro h1{font-size:24px}
-.preview-grid{grid-template-columns:1fr}
-.preview{min-height:190px}
-.actions{flex-direction:column}
+body{
+  margin:0;
+  background:#0d1020;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:22px 7%;
+  border-bottom:1px solid #252b40;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.logo{font-size:21px;font-weight:800}
+.logo span{color:#8b7cff}
+main{max-width:1050px;margin:45px auto;padding:0 18px}
+.intro{text-align:center;margin-bottom:30px}
+.intro h1{font-size:32px;margin:0 0 12px}
+.intro p{color:#aab2c8;line-height:1.6;margin:0}
+.upload{
+  border:2px dashed #414968;
+  border-radius:18px;
+  padding:35px 15px;
+  text-align:center;
+  background:#141a2d;
+  cursor:pointer;
+  transition:.2s;
+}
+.upload:hover{border-color:#8b7cff;background:#191f35}
+.upload .symbol{font-size:42px;margin-bottom:12px}
+.upload h3{margin:8px 0}
+.upload p{color:#aab2c8;font-size:13px}
+button,.download{
+  border:0;
+  border-radius:10px;
+  padding:13px 22px;
+  background:#7665f5;
+  color:white;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-block;
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#252d45}
+.actions{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin:20px 0;
+}
+.workspace{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-top:25px;
+}
+.panel{
+  background:#141a2d;
+  border:1px solid #29314a;
+  border-radius:14px;
+  padding:13px;
+  min-width:0;
+}
+.panel h3{font-size:14px;margin:2px 0 12px;color:#cbd2e5}
+.preview{
+  width:100%;
+  aspect-ratio:1/1;
+  background-color:#20283c;
+  background-image:
+    linear-gradient(45deg,#293148 25%,transparent 25%),
+    linear-gradient(-45deg,#293148 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#293148 75%),
+    linear-gradient(-45deg,transparent 75%,#293148 75%);
+  background-size:24px 24px;
+  background-position:0 0,0 12px,12px -12px,-12px 0;
+  border-radius:9px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.preview img,.preview canvas{
+  max-width:100%;
+  max-height:100%;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.empty{color:#78839f;font-size:13px}
+#status{
+  text-align:center;
+  color:#aeb8d2;
+  font-size:13px;
+  min-height:20px;
+  margin:14px 0;
+  line-height:1.5;
+}
+footer{
+  text-align:center;
+  padding:35px 15px;
+  color:#707b98;
+  font-size:12px;
+}
+@media(max-width:650px){
+  main{margin:30px auto}
+  .intro h1{font-size:26px}
+  .workspace{grid-template-columns:1fr}
+  header{padding:18px 5%}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">RemoveBG <span>Studio</span></div>
+  <div class="logo">RemoveBG <span>Studio</span></div>
 </header>
 
 <main>
-<section class="intro">
-<h1>Hapus Background Otomatis</h1>
-<p>Hilangkan latar belakang foto menggunakan AI.
-Hasil dapat disimpan sebagai PNG transparan.</p>
-</section>
+  <section class="intro">
+    <h1>AI Background Remover</h1>
+    <p>Hapus latar belakang foto secara otomatis dengan teknologi AI.</p>
+  </section>
 
-<label class="upload" for="fileInput">
-<strong>Pilih Foto</strong>
-<small>Ketuk untuk memilih gambar dari perangkat</small>
-<input id="fileInput" type="file" accept="image/*">
-</label>
+  <label class="upload" id="uploadArea">
+    <input type="file" id="fileInput" accept="image/*" hidden>
+    <div class="symbol">＋</div>
+    <h3>Pilih Foto</h3>
+    <p>Ketuk untuk memilih gambar dari perangkat</p>
+  </label>
 
-<section class="preview-grid">
-<div class="panel">
-<div class="panel-title">Foto Asli</div>
-<div class="preview" id="originalPreview">
-<div class="placeholder">Belum ada foto</div>
-</div>
-</div>
-<div class="panel">
-<div class="panel-title">Hasil Transparan</div>
-<div class="preview" id="resultPreview">
-<div class="placeholder">Hasil akan muncul di sini</div>
-</div>
-</div>
-</section>
+  <div class="actions">
+    <button id="processBtn" disabled>Hapus Background</button>
+    <button id="resetBtn" class="secondary">Reset</button>
+    <a id="downloadBtn" class="download" style="display:none" download="removebg.png">Download PNG</a>
+  </div>
 
-<div class="actions">
-<button id="removeBtn" disabled>Hapus Background</button>
-<button id="downloadBtn" disabled>Unduh PNG</button>
-</div>
-<div id="message"></div>
+  <div id="status"></div>
+
+  <section class="workspace">
+    <div class="panel">
+      <h3>Foto Asli</h3>
+      <div class="preview" id="originalPreview">
+        <span class="empty">Belum ada foto</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Hasil Transparan</h3>
+      <div class="preview" id="resultPreview">
+        <span class="empty">Hasil akan muncul di sini</span>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>RemoveBG Studio · AI Background Remover</footer>
+<footer>
+  RemoveBG Studio · Pemrosesan gambar dilakukan di perangkat Anda
+</footer>
 
-<script type="module">
-import { pipeline, RawImage } from
-"https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0/dist/ort.webgpu.min.js"></script>
 
-const MODEL_ID = "Wattsey/birefnet-lite-512-webgpu";
+<script>
+"use strict";
+
+/* ==============================
+   KONFIGURASI MODEL
+================================ */
+
+const MODEL_URL =
+"https://huggingface.co/wonfy/BiRefNet_lite-ONNX-webgpu/resolve/main/onnx/model.onnx";
+
+const MODEL_SIZE = 1024;
+const CACHE_NAME = "removebg-birefnet-fp32-v1";
+
+const MEAN = [0.485, 0.456, 0.406];
+const STD  = [0.229, 0.224, 0.225];
+
+/* ==============================
+   ELEMEN
+================================ */
 
 const fileInput = document.getElementById("fileInput");
+const uploadArea = document.getElementById("uploadArea");
+const processBtn = document.getElementById("processBtn");
+const resetBtn = document.getElementById("resetBtn");
+const downloadBtn = document.getElementById("downloadBtn");
 const originalPreview = document.getElementById("originalPreview");
 const resultPreview = document.getElementById("resultPreview");
-const removeBtn = document.getElementById("removeBtn");
-const downloadBtn = document.getElementById("downloadBtn");
-const message = document.getElementById("message");
+const statusBox = document.getElementById("status");
 
-let selectedImage = null;
-let resultCanvas = null;
-let modelPromise = null;
-let busy = false;
+let selectedFile = null;
+let originalBitmap = null;
+let originalURL = null;
+let resultURL = null;
+let modelSession = null;
+let modelError = null;
+let processing = false;
 
-function loadAI(){
-  if(!modelPromise){
-    modelPromise = (async()=>{
-      if(!navigator.gpu){
-        throw new Error(
-          "WebGPU tidak tersedia. Gunakan Chrome terbaru pada perangkat yang mendukung WebGPU."
-        );
-      }
+/* ==============================
+   STATUS
+================================ */
 
-      const adapter = await navigator.gpu.requestAdapter();
-
-      if(!adapter){
-        throw new Error(
-          "GPU tidak dapat diakses oleh browser."
-        );
-      }
-
-      return await pipeline(
-        "image-segmentation",
-        MODEL_ID,
-        {
-          device:"webgpu",
-          dtype:"fp32"
-        }
-      );
-    })();
-
-    modelPromise.catch(()=>{
-      modelPromise = null;
-    });
-  }
-
-  return modelPromise;
+function setStatus(message){
+  statusBox.textContent = message || "";
 }
 
-// Memuat AI diam-diam saat halaman dibuka.
-loadAI().catch(error=>{
-  console.error("AI preload error:",error);
-});
+/* ==============================
+   DOWNLOAD MODEL
+   BERJALAN DI LATAR BELAKANG
+================================ */
 
-fileInput.addEventListener("change",event=>{
-  const file = event.target.files?.[0];
+async function getModelBytes(){
+
+  let cache = null;
+
+  try{
+    if("caches" in window){
+      cache = await caches.open(CACHE_NAME);
+
+      const cached = await cache.match(MODEL_URL);
+
+      if(cached){
+        return await cached.arrayBuffer();
+      }
+    }
+  }catch(error){
+    // Cache tidak tersedia, lanjut unduh langsung.
+  }
+
+  const response = await fetch(MODEL_URL);
+
+  if(!response.ok){
+    throw new Error(
+      "Model tidak dapat diunduh. HTTP " + response.status
+    );
+  }
+
+  const bytes = await response.arrayBuffer();
+
+  if(!bytes || bytes.byteLength < 1000000){
+    throw new Error("Berkas model tidak lengkap.");
+  }
+
+  try{
+    if(cache){
+      const copy = new Response(bytes.slice(0),{
+        headers:{
+          "Content-Type":"application/octet-stream"
+        }
+      });
+
+      await cache.put(MODEL_URL,copy);
+    }
+  }catch(error){
+    // Tetap lanjut meskipun penyimpanan cache gagal.
+  }
+
+  return bytes;
+}
+
+/* ==============================
+   MEMUAT MODEL
+================================ */
+
+async function loadModel(){
+
+  if(!window.ort){
+    throw new Error(
+      "ONNX Runtime gagal dimuat. Periksa koneksi internet."
+    );
+  }
+
+  ort.env.wasm.numThreads = 1;
+
+  const modelBytes = await getModelBytes();
+
+  let session = null;
+  let gpuError = null;
+
+  // Utamakan WebGPU.
+  if("gpu" in navigator){
+
+    try{
+      session = await ort.InferenceSession.create(
+        new Uint8Array(modelBytes),
+        {
+          executionProviders:["webgpu"],
+          graphOptimizationLevel:"all"
+        }
+      );
+    }catch(error){
+      gpuError = error;
+    }
+  }
+
+  // Fallback CPU jika WebGPU tidak tersedia.
+  if(!session){
+
+    try{
+      session = await ort.InferenceSession.create(
+        new Uint8Array(modelBytes),
+        {
+          executionProviders:["wasm"],
+          graphOptimizationLevel:"all"
+        }
+      );
+    }catch(error){
+      throw new Error(
+        "Model gagal dijalankan. " +
+        (gpuError ? gpuError.message + " | " : "") +
+        error.message
+      );
+    }
+  }
+
+  return session;
+}
+
+/* Mulai unduh dan siapkan model otomatis.
+   Tidak menampilkan tulisan proses unduhan. */
+
+const modelPromise = loadModel()
+  .then(session=>{
+    modelSession = session;
+    return session;
+  })
+  .catch(error=>{
+    modelError = error;
+    return null;
+  });
+
+/* ==============================
+   PILIH GAMBAR
+================================ */
+
+fileInput.addEventListener("change",async event=>{
+
+  const file = event.target.files[0];
+
   if(!file) return;
 
   if(!file.type.startsWith("image/")){
-    message.textContent = "File yang dipilih bukan gambar.";
+    setStatus("File yang dipilih bukan gambar.");
     return;
   }
 
-  selectedImage = file;
-  resultCanvas = null;
-  downloadBtn.disabled = true;
-
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-
-  img.onload = ()=>{
-    originalPreview.replaceChildren(img);
-    resultPreview.innerHTML =
-      '<div class="placeholder">Hasil akan muncul di sini</div>';
-
-    removeBtn.disabled = false;
-    message.textContent = "Foto siap diproses.";
-    URL.revokeObjectURL(url);
-  };
-
-  img.onerror = ()=>{
-    message.textContent = "Gagal membaca gambar.";
-    URL.revokeObjectURL(url);
-  };
-
-  img.src = url;
-});
-
-function getMaskValue(data,index){
-  let value = Number(data[index]);
-
-  if(!Number.isFinite(value)) value = 0;
-
-  if(value >= 0 && value <= 1){
-    value *= 255;
-  }
-
-  return Math.max(0,Math.min(255,Math.round(value)));
-}
-
-async function removeBackground(){
-  if(!selectedImage || busy) return;
-
-  busy = true;
-  removeBtn.disabled = true;
-  downloadBtn.disabled = true;
-  removeBtn.textContent = "Memproses...";
-  message.textContent = "";
-
-  let bitmap = null;
+  selectedFile = file;
 
   try{
-    const segmenter = await loadAI();
 
-    const image = await RawImage.fromBlob(selectedImage);
+    if(originalURL) URL.revokeObjectURL(originalURL);
 
-    const predictions = await segmenter(image);
+    originalURL = URL.createObjectURL(file);
 
-    if(!predictions || !predictions.length || !predictions[0].mask){
-      throw new Error("Model tidak menghasilkan mask gambar.");
+    if(originalBitmap){
+      originalBitmap.close();
+      originalBitmap = null;
     }
 
-    const mask = predictions[0].mask;
+    originalBitmap = await createImageBitmap(file);
 
-    const width = image.width;
-    const height = image.height;
+    originalPreview.innerHTML = "";
 
-    if(!mask.data || !mask.width || !mask.height){
-      throw new Error("Format mask dari model tidak valid.");
+    const img = document.createElement("img");
+    img.src = originalURL;
+    img.alt = "Foto asli";
+
+    originalPreview.appendChild(img);
+
+    resultPreview.innerHTML =
+      '<span class="empty">Hasil akan muncul di sini</span>';
+
+    if(resultURL){
+      URL.revokeObjectURL(resultURL);
+      resultURL = null;
     }
 
-    // Buat canvas mask sesuai ukuran foto.
-    const maskCanvas = document.createElement("canvas");
-    maskCanvas.width = mask.width;
-    maskCanvas.height = mask.height;
+    downloadBtn.style.display = "none";
+    processBtn.disabled = false;
 
-    const maskContext = maskCanvas.getContext("2d",{
-      willReadFrequently:true
-    });
-
-    const maskPixels = new Uint8ClampedArray(
-      mask.width * mask.height * 4
-    );
-
-    const channels = mask.channels || 1;
-
-    for(let i=0;i<mask.width*mask.height;i++){
-      const alpha = getMaskValue(mask.data,i*channels);
-
-      const p = i*4;
-      maskPixels[p] = 255;
-      maskPixels[p+1] = 255;
-      maskPixels[p+2] = 255;
-      maskPixels[p+3] = alpha;
-    }
-
-    maskContext.putImageData(
-      new ImageData(maskPixels,mask.width,mask.height),
-      0,0
-    );
-
-    // Siapkan foto asli pada resolusi penuh.
-    bitmap = await createImageBitmap(selectedImage);
-
-    const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-
-    const ctx = canvas.getContext("2d",{
-      willReadFrequently:true
-    });
-
-    ctx.drawImage(bitmap,0,0);
-
-    // Terapkan mask AI ke channel alpha.
-    const original = ctx.getImageData(
-      0,0,canvas.width,canvas.height
-    );
-
-    const resizedMask = document.createElement("canvas");
-    resizedMask.width = canvas.width;
-    resizedMask.height = canvas.height;
-
-    const resizedContext = resizedMask.getContext("2d",{
-      willReadFrequently:true
-    });
-
-    resizedContext.drawImage(
-      maskCanvas,0,0,canvas.width,canvas.height
-    );
-
-    const maskData = resizedContext.getImageData(
-      0,0,canvas.width,canvas.height
-    ).data;
-
-    for(let i=0;i<original.data.length;i+=4){
-      original.data[i+3] = maskData[i+3];
-    }
-
-    ctx.putImageData(original,0,0);
-
-    resultCanvas = canvas;
-    resultPreview.replaceChildren(canvas);
-
-    downloadBtn.disabled = false;
-    message.textContent = "Selesai. Silakan unduh hasil PNG.";
+    setStatus("");
 
   }catch(error){
-    console.error("Background removal error:",error);
-
-    const detail = error?.message || String(error);
-
-    message.textContent = "Gagal: " + detail;
-  }finally{
-    if(bitmap) bitmap.close();
-
-    busy = false;
-    removeBtn.disabled = !selectedImage;
-    removeBtn.textContent = "Hapus Background";
+    setStatus("Gambar tidak dapat dibuka: " + error.message);
   }
+});
+
+/* ==============================
+   PREPROCESSING
+================================ */
+
+function prepareInput(bitmap){
+
+  const canvas = document.createElement("canvas");
+  canvas.width = MODEL_SIZE;
+  canvas.height = MODEL_SIZE;
+
+  const ctx = canvas.getContext("2d",{
+    willReadFrequently:true
+  });
+
+  ctx.drawImage(
+    bitmap,
+    0,
+    0,
+    MODEL_SIZE,
+    MODEL_SIZE
+  );
+
+  const imageData = ctx.getImageData(
+    0,
+    0,
+    MODEL_SIZE,
+    MODEL_SIZE
+  );
+
+  const pixels = imageData.data;
+  const planeSize = MODEL_SIZE * MODEL_SIZE;
+
+  const input = new Float32Array(
+    3 * planeSize
+  );
+
+  for(let i=0;i<planeSize;i++){
+
+    const p = i * 4;
+
+    const r = pixels[p] / 255;
+    const g = pixels[p+1] / 255;
+    const b = pixels[p+2] / 255;
+
+    input[i] =
+      (r - MEAN[0]) / STD[0];
+
+    input[planeSize+i] =
+      (g - MEAN[1]) / STD[1];
+
+    input[2*planeSize+i] =
+      (b - MEAN[2]) / STD[2];
+  }
+
+  return new ort.Tensor(
+    "float32",
+    input,
+    [1,3,MODEL_SIZE,MODEL_SIZE]
+  );
 }
 
-removeBtn.addEventListener("click",removeBackground);
+/* ==============================
+   MEMBUAT MASK TRANSPARAN
+================================ */
 
-downloadBtn.addEventListener("click",()=>{
-  if(!resultCanvas) return;
+function createTransparentResult(bitmap,outputTensor){
 
-  resultCanvas.toBlob(blob=>{
-    if(!blob){
-      message.textContent = "Gagal membuat file PNG.";
-      return;
+  const output = outputTensor.data;
+
+  const expectedSize =
+    MODEL_SIZE * MODEL_SIZE;
+
+  if(output.length < expectedSize){
+    throw new Error(
+      "Ukuran hasil model tidak sesuai."
+    );
+  }
+
+  const maskCanvas = document.createElement("canvas");
+  maskCanvas.width = MODEL_SIZE;
+  maskCanvas.height = MODEL_SIZE;
+
+  const maskCtx = maskCanvas.getContext("2d");
+
+  const maskImage = maskCtx.createImageData(
+    MODEL_SIZE,
+    MODEL_SIZE
+  );
+
+  for(let i=0;i<expectedSize;i++){
+
+    const value = output[i];
+
+    // Sigmoid untuk mengubah logits menjadi alpha.
+    const alpha = 1 / (1 + Math.exp(-value));
+
+    const a = Math.max(
+      0,
+      Math.min(255,Math.round(alpha * 255))
+    );
+
+    const p = i * 4;
+
+    maskImage.data[p] = 255;
+    maskImage.data[p+1] = 255;
+    maskImage.data[p+2] = 255;
+    maskImage.data[p+3] = a;
+  }
+
+  maskCtx.putImageData(maskImage,0,0);
+
+  const resultCanvas = document.createElement("canvas");
+
+  resultCanvas.width = bitmap.width;
+  resultCanvas.height = bitmap.height;
+
+  const resultCtx = resultCanvas.getContext("2d",{
+    willReadFrequently:false
+  });
+
+  resultCtx.imageSmoothingEnabled = true;
+  resultCtx.imageSmoothingQuality = "high";
+
+  // Gambar asli.
+  resultCtx.drawImage(
+    bitmap,
+    0,
+    0,
+    bitmap.width,
+    bitmap.height
+  );
+
+  // Terapkan alpha mask.
+  resultCtx.globalCompositeOperation = "destination-in";
+
+  resultCtx.drawImage(
+    maskCanvas,
+    0,
+    0,
+    bitmap.width,
+    bitmap.height
+  );
+
+  resultCtx.globalCompositeOperation = "source-over";
+
+  return resultCanvas;
+}
+
+/* ==============================
+   PROSES GAMBAR
+================================ */
+
+processBtn.addEventListener("click",async()=>{
+
+  if(!selectedFile || processing) return;
+
+  processing = true;
+  processBtn.disabled = true;
+  setStatus("Memproses gambar...");
+
+  try{
+
+    // Menunggu model siap tanpa menampilkan status unduhan.
+    const session = modelSession || await modelPromise;
+
+    if(!session){
+      throw new Error(
+        modelError
+          ? modelError.message
+          : "Model AI gagal dimuat."
+      );
     }
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    if(!originalBitmap){
+      originalBitmap = await createImageBitmap(selectedFile);
+    }
 
-    link.href = url;
-    link.download = "removebg-studio.png";
-    link.click();
+    const inputTensor = prepareInput(originalBitmap);
 
-    setTimeout(()=>URL.revokeObjectURL(url),1500);
-  },"image/png");
+    const feeds = {
+      input_image:inputTensor
+    };
+
+    const results = await session.run(feeds);
+
+    if(!results.output_image){
+      throw new Error(
+        "Output model tidak ditemukan."
+      );
+    }
+
+    const resultCanvas = createTransparentResult(
+      originalBitmap,
+      results.output_image
+    );
+
+    const blob = await new Promise(resolve=>{
+      resultCanvas.toBlob(
+        resolve,
+        "image/png"
+      );
+    });
+
+    if(!blob){
+      throw new Error("Gagal membuat gambar PNG.");
+    }
+
+    if(resultURL){
+      URL.revokeObjectURL(resultURL);
+    }
+
+    resultURL = URL.createObjectURL(blob);
+
+    resultPreview.innerHTML = "";
+
+    const resultImage = document.createElement("img");
+    resultImage.src = resultURL;
+    resultImage.alt = "Hasil background transparan";
+
+    resultPreview.appendChild(resultImage);
+
+    downloadBtn.href = resultURL;
+    downloadBtn.style.display = "inline-block";
+
+    setStatus("Selesai! Background berhasil diproses.");
+
+    inputTensor.dispose();
+
+    Object.values(results).forEach(tensor=>{
+      if(tensor && typeof tensor.dispose === "function"){
+        tensor.dispose();
+      }
+    });
+
+  }catch(error){
+
+    console.error("RemoveBG error:",error);
+
+    setStatus(
+      "Gagal memproses gambar: " + error.message
+    );
+
+  }finally{
+
+    processing = false;
+    processBtn.disabled = !selectedFile;
+
+  }
 });
+
+/* ==============================
+   RESET
+================================ */
+
+resetBtn.addEventListener("click",()=>{
+
+  selectedFile = null;
+  fileInput.value = "";
+
+  if(originalBitmap){
+    originalBitmap.close();
+    originalBitmap = null;
+  }
+
+  if(originalURL){
+    URL.revokeObjectURL(originalURL);
+    originalURL = null;
+  }
+
+  if(resultURL){
+    URL.revokeObjectURL(resultURL);
+    resultURL = null;
+  }
+
+  originalPreview.innerHTML =
+    '<span class="empty">Belum ada foto</span>';
+
+  resultPreview.innerHTML =
+    '<span class="empty">Hasil akan muncul di sini</span>';
+
+  downloadBtn.style.display = "none";
+  processBtn.disabled = true;
+
+  setStatus("");
+});
+
 </script>
 </body>
 </html>
