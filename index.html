@@ -10,41 +10,29 @@
 
 <style>
 *{box-sizing:border-box}
-
 body{
  margin:0;
  background:#0d1020;
  color:white;
  font-family:Arial,sans-serif;
 }
-
 header{
  padding:22px 7%;
  border-bottom:1px solid #292d40;
 }
-
 .logo{
  font-size:23px;
  font-weight:800;
  color:#8b9cff;
 }
-
 main{
  max-width:850px;
  margin:55px auto;
  padding:20px;
  text-align:center;
 }
-
-h1{
- font-size:clamp(32px,6vw,50px);
-}
-
-p{
- color:#aeb4ca;
- line-height:1.6;
-}
-
+h1{font-size:clamp(32px,6vw,50px)}
+p{color:#aeb4ca;line-height:1.6}
 .upload{
  margin:30px auto;
  padding:40px 15px;
@@ -52,7 +40,6 @@ p{
  border-radius:20px;
  background:#171c32;
 }
-
 button{
  border:0;
  border-radius:10px;
@@ -63,12 +50,10 @@ button{
  font-size:15px;
  cursor:pointer;
 }
-
 button:disabled{
  opacity:.5;
  cursor:not-allowed;
 }
-
 #preview{
  display:none;
  margin:25px auto;
@@ -84,14 +69,12 @@ button:disabled{
  background-size:20px 20px;
  background-position:0 0,0 10px,10px -10px,-10px 0;
 }
-
 #status{
  margin:20px;
  color:#aebaff;
  min-height:24px;
  overflow-wrap:anywhere;
 }
-
 #download{
  display:none;
  margin-top:15px;
@@ -102,13 +85,11 @@ button:disabled{
  text-decoration:none;
  font-weight:bold;
 }
-
 footer{
  text-align:center;
  padding:30px;
  color:#7f879f;
 }
-
 </style>
 </head>
 
@@ -119,52 +100,41 @@ footer{
 </header>
 
 <main>
+ <h1>Hapus Background dengan AI</h1>
 
-<h1>Hapus Background dengan AI</h1>
+ <p>
+  Hapus latar belakang foto secara otomatis
+  dan unduh PNG transparan berkualitas tinggi.
+ </p>
 
-<p>
- Hapus latar belakang foto secara otomatis
- dan unduh PNG transparan berkualitas tinggi.
-</p>
+ <div class="upload">
+  <div style="font-size:45px">🖼️</div>
+  <strong>Pilih gambar dari perangkat</strong>
+  <p>Format JPG, PNG, atau WebP</p>
 
-<div class="upload">
+  <button id="choose">Pilih Gambar</button>
 
- <div style="font-size:45px">🖼️</div>
+  <input
+   id="file"
+   type="file"
+   accept="image/jpeg,image/png,image/webp"
+   hidden
+  >
+ </div>
 
- <strong>Pilih gambar dari perangkat</strong>
+ <img id="preview" alt="Pratinjau gambar">
 
- <p>Format JPG, PNG, atau WebP</p>
+ <div id="status">Pilih gambar untuk memulai.</div>
 
- <button id="choose">Pilih Gambar</button>
+ <button id="process" disabled>
+  Hapus Background
+ </button>
 
- <input
-  id="file"
-  type="file"
-  accept="image/jpeg,image/png,image/webp"
-  hidden
- >
+ <br>
 
-</div>
-
-<img id="preview" alt="Pratinjau gambar">
-
-<div id="status">
- Pilih gambar untuk memulai.
-</div>
-
-<button id="process" disabled>
- Hapus Background
-</button>
-
-<br>
-
-<a
- id="download"
- download="removebg-studio.png"
->
- Unduh PNG Transparan
-</a>
-
+ <a id="download" download="removebg-studio.png">
+  Unduh PNG Transparan
+ </a>
 </main>
 
 <footer>
@@ -181,10 +151,12 @@ const statusText = document.getElementById("status");
 const download = document.getElementById("download");
 
 let selectedFile = null;
+let previewUrl = null;
 let resultUrl = null;
 let ai = null;
+let aiLoadError = null;
 
-// Memuat library dan model AI satu kali.
+// Memuat AI otomatis saat website dibuka.
 async function loadAI(){
 
  const lib = await import(
@@ -197,28 +169,12 @@ async function loadAI(){
  env.backends.onnx.wasm.proxy = false;
  env.backends.onnx.wasm.numThreads = 1;
 
- const progress_callback = (p)=>{
-
-  if(
-   p.status === "progress" &&
-   typeof p.progress === "number"
-  ){
-
-   statusText.textContent =
-    "Mengunduh model AI: "+
-    Math.round(p.progress)+"%";
-
-  }
-
- };
-
  const model = await AutoModel.from_pretrained(
   "briaai/RMBG-1.4",
   {
    config:{model_type:"custom"},
    device:"wasm",
-   dtype:"q8",
-   progress_callback
+   dtype:"q8"
   }
  );
 
@@ -241,26 +197,52 @@ async function loadAI(){
  );
 
  return {model,processor,RawImage};
-
 }
 
-// Memproses gambar menjadi PNG transparan.
+// Jalankan pemuatan tanpa menampilkan indikator.
+const aiPromise = loadAI().catch(error=>{
+ aiLoadError = error;
+ return null;
+});
+
+// Memperhalus mask tanpa membuang bagian objek kecil.
+function refineMask(maskData,width,height){
+
+ const output = new Uint8ClampedArray(width*height);
+ const pixelCount = width*height;
+ const channels = maskData.length/pixelCount;
+
+ if(!Number.isInteger(channels) || channels < 1){
+  throw new Error("Format mask AI tidak sesuai.");
+ }
+
+ for(let i=0;i<pixelCount;i++){
+
+  const value = maskData[Math.floor(i*channels)]/255;
+
+  // Transisi halus untuk mempertahankan detail tepi.
+  const t = Math.max(0,Math.min(1,(value-0.02)/0.96));
+
+  const smooth = t*t*(3-2*t);
+
+  output[i] = Math.round(smooth*255);
+ }
+
+ return output;
+}
+
+// Menghapus background.
 async function removeBackground(file){
 
  const {model,processor,RawImage} = ai;
 
  const url = URL.createObjectURL(file);
-
  let image;
 
  try{
-
   image = await RawImage.fromURL(url);
-
  }finally{
-
   URL.revokeObjectURL(url);
-
  }
 
  const {pixel_values} = await processor(image);
@@ -274,7 +256,6 @@ async function removeBackground(file){
  ).resize(image.width,image.height);
 
  const canvas = document.createElement("canvas");
-
  canvas.width = image.width;
  canvas.height = image.height;
 
@@ -287,7 +268,6 @@ async function removeBackground(file){
  const bitmap = await createImageBitmap(file);
 
  try{
-
   ctx.drawImage(
    bitmap,
    0,
@@ -295,11 +275,8 @@ async function removeBackground(file){
    canvas.width,
    canvas.height
   );
-
  }finally{
-
   bitmap.close();
-
  }
 
  const pixels = ctx.getImageData(
@@ -309,27 +286,29 @@ async function removeBackground(file){
   canvas.height
  );
 
- // Gunakan mask AI sebagai transparansi.
- for(let i=0;i<mask.data.length;i++){
+ const refinedMask = refineMask(
+  mask.data,
+  canvas.width,
+  canvas.height
+ );
 
-  pixels.data[4*i+3] = mask.data[i];
-
+ for(let i=0;i<refinedMask.length;i++){
+  pixels.data[4*i+3] = refinedMask[i];
  }
 
  ctx.putImageData(pixels,0,0);
 
  return new Promise((resolve,reject)=>{
 
-  canvas.toBlob(
-   blob=>{
-    if(blob){
-     resolve(blob);
-    }else{
-     reject(new Error("Gagal membuat PNG."));
-    }
-   },
-   "image/png"
-  );
+  canvas.toBlob(blob=>{
+
+   if(blob){
+    resolve(blob);
+   }else{
+    reject(new Error("Gagal membuat PNG."));
+   }
+
+  },"image/png");
 
  });
 
@@ -347,23 +326,22 @@ fileInput.addEventListener("change",()=>{
  if(!file)return;
 
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-
-  statusText.textContent =
-   "Format gambar tidak didukung.";
-
+  statusText.textContent = "Format gambar tidak didukung.";
   fileInput.value = "";
   return;
-
  }
 
  selectedFile = file;
 
- preview.src = URL.createObjectURL(file);
+ if(previewUrl){
+  URL.revokeObjectURL(previewUrl);
+ }
 
+ previewUrl = URL.createObjectURL(file);
+ preview.src = previewUrl;
  preview.style.display = "block";
 
  processBtn.disabled = false;
-
  download.style.display = "none";
 
  if(resultUrl){
@@ -371,34 +349,31 @@ fileInput.addEventListener("change",()=>{
   resultUrl = null;
  }
 
- statusText.textContent =
-  "Foto berhasil dipilih: "+file.name;
+ statusText.textContent = "Foto berhasil dipilih: "+file.name;
 
 });
 
-// Proses AI.
+// Proses foto.
 processBtn.addEventListener("click",async()=>{
 
  if(!selectedFile)return;
 
  processBtn.disabled = true;
  choose.disabled = true;
-
  download.style.display = "none";
 
  try{
 
+  // Tunggu AI jika belum selesai dimuat.
   if(!ai){
-
-   statusText.textContent =
-    "Memuat AI. Pertama kali mungkin agak lama...";
-
-   ai = await loadAI();
-
+   ai = await aiPromise;
   }
 
-  statusText.textContent =
-   "AI sedang menghapus background...";
+  if(!ai){
+   throw aiLoadError || new Error("AI gagal dimuat. Periksa koneksi internet.");
+  }
+
+  statusText.textContent = "AI sedang menghapus background...";
 
   const result = await removeBackground(selectedFile);
 
@@ -409,13 +384,10 @@ processBtn.addEventListener("click",async()=>{
   resultUrl = URL.createObjectURL(result);
 
   preview.src = resultUrl;
-
   download.href = resultUrl;
-
   download.style.display = "inline-block";
 
-  statusText.textContent =
-   "Berhasil! Background sudah dihapus.";
+  statusText.textContent = "Berhasil! Background sudah dihapus.";
 
  }catch(error){
 
