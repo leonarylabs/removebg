@@ -51,7 +51,12 @@ footer{text-align:center;padding:30px;color:#7f879f}
 <a id="download" download="removebg-studio.png">Unduh PNG Transparan</a>
 </main>
 
-<footer>RemoveBG Studio · AI Background Remover</footer>
+<section style="max-width:850px;margin:0 auto 30px;padding:0 20px;text-align:left">
+<button id="diag" style="background:#3a4268">Cek Diagnosis (untuk HP)</button>
+<pre id="diagOut" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#171c32;border-radius:10px;padding:14px;color:#cfd6f5;font-size:13px;display:none"></pre>
+</section>
+
+<footer>RemoveBG Studio · AI Background Remover · build v3-transformers</footer>
 
 <script type="module">
 
@@ -152,6 +157,38 @@ async function removeBackground(file) {
  });
 }
 
+const diagOut = document.getElementById("diagOut");
+function showDiag(text) {
+ diagOut.style.display = "block";
+ diagOut.textContent = text;
+}
+
+async function probe(label, url) {
+ try {
+  const ctrl = new AbortController();
+  const r = await fetch(url, { signal: ctrl.signal });
+  ctrl.abort(); // cukup cek koneksi, tidak perlu unduh seluruh file
+  return label + ": OK (" + r.status + ")";
+ } catch (e) {
+  return label + ": GAGAL (" + (e.message || e) + ")";
+ }
+}
+
+document.getElementById("diag").addEventListener("click", async () => {
+ showDiag("Memeriksa...");
+ const lines = [
+  "Build: v3-transformers",
+  "Alamat: " + location.href,
+  "WebAssembly: " + (typeof WebAssembly === "object" ? "ada" : "TIDAK ADA"),
+  "Browser: " + navigator.userAgent.slice(0, 120),
+  "Online: " + navigator.onLine
+ ];
+ lines.push(await probe("jsDelivr (library)", "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/package.json"));
+ lines.push(await probe("HuggingFace (config model)", "https://huggingface.co/briaai/RMBG-1.4/resolve/main/config.json"));
+ lines.push(await probe("HuggingFace (file model)", "https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model_quantized.onnx"));
+ showDiag(lines.join("\n"));
+});
+
 choose.addEventListener("click", () => fileInput.click());
 
 fileInput.addEventListener("change", () => {
@@ -205,6 +242,12 @@ processBtn.addEventListener("click", async () => {
  } catch (error) {
   console.error("REMOVE BG ERROR:", error);
   statusText.textContent = "ERROR: " + (error.message || String(error));
+  showDiag([
+   "ERROR SAAT PROSES",
+   "Pesan: " + (error.message || String(error)),
+   "Jenis: " + (error.name || "-"),
+   "Detail: " + String(error.stack || "-").slice(0, 600)
+  ].join("\n"));
  } finally {
   processBtn.disabled = false;
   choose.disabled = false;
