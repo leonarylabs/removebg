@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d1020">
-<title>RemoveBG Studio - AI Background Remover</title>
+<meta name="description" content="Hapus background foto langsung di browser. Gratis, privat, tanpa unggah ke server.">
+<title>RemoveBG Studio - Hapus Background Foto</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%237183ff%27/%3E%3Ccircle cx=%2716%27 cy=%2713%27 r=%285%27 fill=%27%23fff%27/%3E%3Cpath d=%27M6 27c1-6 5-9 10-9s9 3 10 9z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0d1020;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+body{margin:0;background:#0d1020;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
 header{padding:22px 7%;border-bottom:1px solid #252b40}
 .logo{font-size:21px;font-weight:800}
 .logo span{color:#7c8cff}
@@ -16,35 +18,47 @@ main{width:min(1100px,92%);margin:34px auto 60px}
 .intro h1{font-size:30px;margin:0 0 10px}
 .intro p{color:#9da7c2;margin:0;font-size:14px}
 .upload{display:block;border:2px dashed #394361;background:#141b30;border-radius:16px;padding:30px 16px;text-align:center;cursor:pointer;transition:.2s}
-.upload:hover,.upload.drag{border-color:#8190ff;background:#19213b}
+.upload:hover,.upload.drag,.upload:focus-within{border-color:#8190ff;background:#19213b}
 .upload .symbol{font-size:34px;margin-bottom:10px}
 .upload strong{display:block;font-size:16px;margin-bottom:7px}
 .upload small{color:#929db8}
-input[type=file]{display:none}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px 0 12px}
-button{border:0;border-radius:10px;padding:13px 22px;font-weight:700;font-size:14px;cursor:pointer;transition:.2s}
+button{border:0;border-radius:10px;padding:13px 22px;font-weight:700;font-size:14px;cursor:pointer;transition:.2s;font-family:inherit}
 button:disabled{opacity:.45;cursor:not-allowed}
 .primary{background:#7183ff;color:#fff}
 .primary:hover:not(:disabled){background:#8795ff}
 .secondary{background:#222c47;color:#e5eaff}
 .secondary:hover:not(:disabled){background:#2d395b}
+:focus-visible{outline:2px solid #a9b4ff;outline-offset:2px}
+.options{display:flex;justify-content:center;align-items:center;gap:10px 18px;flex-wrap:wrap;margin:6px 0 14px;font-size:13px;color:#b7c0dc}
+.swatches{display:flex;align-items:center;gap:8px}
+.sw{flex:none;width:30px;height:30px;min-width:0;padding:0;border-radius:50%;border:2px solid #394361;position:relative}
+.sw[aria-pressed=true]{border-color:#a9b4ff;box-shadow:0 0 0 2px #7183ff}
+.sw.t{background-color:#f2f2f2;background-image:linear-gradient(45deg,#cfcfcf 25%,transparent 25%,transparent 75%,#cfcfcf 75%),linear-gradient(45deg,#cfcfcf 25%,transparent 25%,transparent 75%,#cfcfcf 75%);background-size:10px 10px;background-position:0 0,5px 5px}
+.sw.w{background:#fff}.sw.b{background:#000}
+.sw.c{overflow:hidden;background:conic-gradient(#f55,#fd5,#5f5,#5df,#55f,#f5f,#f55)}
+.sw.c input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+label.chk{display:flex;align-items:center;gap:7px;cursor:pointer}
 .status{text-align:center;color:#9da7c2;font-size:13px;min-height:20px}
+.status.err{color:#ff9aa8}
 .bar{height:6px;background:#222c47;border-radius:3px;margin:8px auto 18px;max-width:420px;overflow:hidden;visibility:hidden}
 .bar i{display:block;height:100%;width:0;background:#7183ff;transition:width .2s}
 .panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .panel{background:#141b30;border:1px solid #28324d;border-radius:14px;padding:14px;min-width:0}
 .panel h3{font-size:14px;margin:0 0 12px;color:#dce2ff}
-.preview{height:330px;border-radius:9px;background:#0b1020;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.preview{height:360px;border-radius:9px;background:#0b1020;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .preview.checker{background-color:#f2f2f2;background-image:linear-gradient(45deg,#d7d7d7 25%,transparent 25%),linear-gradient(-45deg,#d7d7d7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d7d7d7 75%),linear-gradient(-45deg,transparent 75%,#d7d7d7 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
-.preview img{max-width:100%;max-height:100%;object-fit:contain}
+.preview canvas{max-width:100%;max-height:100%;object-fit:contain}
 .placeholder{color:#64708e;font-size:13px;text-align:center;padding:15px}
-footer{text-align:center;color:#64708e;font-size:12px;padding:20px}
+footer{text-align:center;color:#64708e;font-size:12px;padding:20px;line-height:1.7}
+footer a{color:#8b97bd}
 @media(max-width:700px){
   header{padding:18px 5%}
   .intro h1{font-size:25px}
   .panels{grid-template-columns:1fr}
-  .preview{height:280px}
-  button{flex:1;min-width:130px}
+  .preview{height:300px}
+  .actions button{flex:1;min-width:130px}
 }
 </style>
 </head>
@@ -57,8 +71,8 @@ footer{text-align:center;color:#64708e;font-size:12px;padding:20px}
   </section>
 
   <label class="upload" id="uploadArea" for="fileInput">
-    <div class="symbol">＋</div>
-    <strong>Pilih atau jatuhkan gambar di sini</strong>
+    <div class="symbol" aria-hidden="true">＋</div>
+    <strong>Pilih, jatuhkan, atau tempel (Ctrl+V) gambar di sini</strong>
     <small>Format JPG, PNG, atau WEBP</small>
   </label>
   <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp">
@@ -68,176 +82,33 @@ footer{text-align:center;color:#64708e;font-size:12px;padding:20px}
     <button class="secondary" id="downloadBtn" disabled>Unduh PNG</button>
     <button class="secondary" id="resetBtn" disabled>Reset</button>
   </div>
-  <div class="status" id="status"></div>
+
+  <div class="options">
+    <div class="swatches" role="group" aria-label="Latar belakang pratinjau dan unduhan">
+      <span>Latar:</span>
+      <button class="sw t" data-bg="transparent" aria-pressed="true" aria-label="Transparan" title="Transparan"></button>
+      <button class="sw w" data-bg="#ffffff" aria-pressed="false" aria-label="Putih" title="Putih"></button>
+      <button class="sw b" data-bg="#000000" aria-pressed="false" aria-label="Hitam" title="Hitam"></button>
+      <span class="sw c" title="Pilih warna" style="display:inline-block"><input type="color" id="bgColor" value="#4f8cff" aria-label="Warna latar kustom"></span>
+    </div>
+    <label class="chk"><input type="checkbox" id="cropChk"> Pangkas ke objek</label>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
   <div class="bar" id="bar"><i id="barFill"></i></div>
 
   <section class="panels">
     <div class="panel"><h3>Foto Asli</h3>
       <div class="preview" id="originalPreview"><div class="placeholder">Foto asli akan tampil di sini</div></div></div>
-    <div class="panel"><h3>Hasil Transparan</h3>
+    <div class="panel"><h3>Hasil</h3>
       <div class="preview checker" id="resultPreview"><div class="placeholder">Hasil foto tanpa background</div></div></div>
   </section>
 </main>
-<footer>RemoveBG Studio</footer>
-
-<script type="module">
-import { env, AutoModel, AutoProcessor, RawImage }
-  from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1";
-
-env.allowLocalModels = false;
-env.useBrowserCache = true;                       // model disimpan permanen di browser
-env.backends.onnx.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
-
-const $ = id => document.getElementById(id);
-const fileInput = $("fileInput"), uploadArea = $("uploadArea");
-const removeBtn = $("removeBtn"), downloadBtn = $("downloadBtn"), resetBtn = $("resetBtn");
-const originalPreview = $("originalPreview"), resultPreview = $("resultPreview");
-const statusEl = $("status"), bar = $("bar"), barFill = $("barFill");
-
-const MODEL_ID = "briaai/RMBG-1.4";
-let originalImage = null, originalFile = null, resultBlob = null, resultUrl = null;
-let modelPromise = null, busy = false;
-
-const setStatus = t => statusEl.textContent = t || "";
-function setProgress(p) {
-  bar.style.visibility = p == null ? "hidden" : "visible";
-  if (p != null) barFill.style.width = Math.max(0, Math.min(100, p)) + "%";
-}
-
-function loadModel() {
-  if (modelPromise) return modelPromise;
-  const files = {};
-  const onProgress = d => {
-    if (d.status === "progress" && d.file) {
-      files[d.file] = d;
-      let loaded = 0, total = 0;
-      for (const f of Object.values(files)) { loaded += f.loaded || 0; total += f.total || 0; }
-      if (total) {
-        setProgress(loaded / total * 100);
-        setStatus("Mengunduh model (sekali saja, ±44 MB)… " + Math.round(loaded / total * 100) + "%");
-      }
-    }
-  };
-  modelPromise = (async () => {
-    const model = await AutoModel.from_pretrained(MODEL_ID, {
-      config: { model_type: "custom" },
-      dtype: "q8",                 // versi terkuantisasi: ±44 MB, jauh lebih cepat
-      device: "wasm",
-      progress_callback: onProgress
-    });
-    const processor = await AutoProcessor.from_pretrained(MODEL_ID, {
-      config: {
-        do_normalize: true, do_pad: false, do_rescale: true, do_resize: true,
-        image_mean: [0.5, 0.5, 0.5], image_std: [1, 1, 1],
-        feature_extractor_type: "ImageFeatureExtractor",
-        resample: 2, rescale_factor: 1 / 255,
-        size: { width: 1024, height: 1024 }
-      }
-    });
-    return { model, processor };
-  })();
-  modelPromise.catch(() => { modelPromise = null; });   // boleh dicoba ulang
-  return modelPromise;
-}
-
-function clearResult() {
-  if (resultUrl) URL.revokeObjectURL(resultUrl);
-  resultUrl = null; resultBlob = null;
-  resultPreview.innerHTML = '<div class="placeholder">Hasil foto tanpa background</div>';
-  downloadBtn.disabled = true;
-}
-
-function showOriginal(file) {
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-  img.onload = () => {
-    if (originalImage && originalImage.src.startsWith("blob:")) URL.revokeObjectURL(originalImage.src);
-    originalImage = img; originalFile = file;
-    originalPreview.innerHTML = ""; originalPreview.appendChild(img);
-    clearResult();
-    removeBtn.disabled = false; resetBtn.disabled = false;
-    setStatus("");
-    loadModel().catch(() => {});      // mulai unduh model setelah ada foto (di-cache untuk berikutnya)
-  };
-  img.onerror = () => { URL.revokeObjectURL(url); alert("Gambar tidak dapat dibuka."); };
-  img.src = url;
-}
-
-fileInput.addEventListener("change", e => {
-  const f = e.target.files && e.target.files[0];
-  if (!f) return;
-  if (!f.type.startsWith("image/")) return alert("Pilih file gambar yang valid.");
-  showOriginal(f);
-});
-uploadArea.addEventListener("dragover", e => { e.preventDefault(); uploadArea.classList.add("drag"); });
-uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("drag"));
-uploadArea.addEventListener("drop", e => {
-  e.preventDefault(); uploadArea.classList.remove("drag");
-  const f = e.dataTransfer.files && e.dataTransfer.files[0];
-  if (!f || !f.type.startsWith("image/")) return;
-  fileInput.value = "";
-  showOriginal(f);
-});
-
-removeBtn.addEventListener("click", async () => {
-  if (!originalImage || busy) return;
-  busy = true; removeBtn.disabled = true;
-  try {
-    const { model, processor } = await loadModel();
-    setProgress(null);
-    setStatus("Memproses gambar…");
-    await new Promise(r => setTimeout(r, 30));
-
-    const image = await RawImage.fromBlob(originalFile);
-    const { pixel_values } = await processor(image);
-    const { output } = await model({ input: pixel_values });
-
-    const mask = await RawImage.fromTensor(output[0].mul(255).to("uint8"))
-                               .resize(image.width, image.height);
-
-    const canvas = document.createElement("canvas");
-    canvas.width = image.width; canvas.height = image.height;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(originalImage, 0, 0, image.width, image.height);
-    const px = ctx.getImageData(0, 0, image.width, image.height);
-    for (let i = 0; i < mask.data.length; i++) px.data[i * 4 + 3] = mask.data[i];
-    ctx.putImageData(px, 0, 0);
-
-    const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
-    if (!blob) throw new Error("Gagal membuat PNG transparan.");
-
-    clearResult();
-    resultBlob = blob; resultUrl = URL.createObjectURL(blob);
-    const out = new Image();
-    out.onload = () => { resultPreview.innerHTML = ""; resultPreview.appendChild(out); downloadBtn.disabled = false; };
-    out.src = resultUrl;
-    setStatus("Selesai ✔");
-  } catch (err) {
-    console.error(err);
-    setStatus(""); setProgress(null);
-    alert("Gagal memproses gambar: " + (err.message || err));
-  } finally {
-    busy = false; removeBtn.disabled = !originalImage;
-  }
-});
-
-downloadBtn.addEventListener("click", () => {
-  if (!resultBlob) return;
-  const url = URL.createObjectURL(resultBlob);
-  const a = document.createElement("a");
-  a.href = url; a.download = "removebg-transparent.png";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-});
-
-resetBtn.addEventListener("click", () => {
-  if (originalImage && originalImage.src.startsWith("blob:")) URL.revokeObjectURL(originalImage.src);
-  originalImage = null; originalFile = null; fileInput.value = "";
-  originalPreview.innerHTML = '<div class="placeholder">Foto asli akan tampil di sini</div>';
-  clearResult();
-  removeBtn.disabled = true; resetBtn.disabled = true;
-  setStatus(""); setProgress(null);
-});
-</script>
+<footer>
+  RemoveBG Studio · Model: BiRefNet (lisensi MIT) · ONNX Runtime Web (lisensi MIT)<br>
+  <a href="THIRD_PARTY_LICENSES.txt">Lisensi pihak ketiga</a>
+</footer>
+<noscript><p style="text-align:center;color:#ff9aa8">Aktifkan JavaScript untuk menggunakan aplikasi ini.</p></noscript>
+<script type="module" src="app.js"></script>
 </body>
 </html>
