@@ -1,32 +1,28 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111315">
+<meta name="theme-color" content="#e9eaed">
 <meta name="description" content="Hapus background foto langsung di browser. Gratis, privat, tanpa unggah ke server.">
+
 <title>RemoveBG Studio - Hapus Background Foto</title>
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f28500'/%3E%3Ccircle cx='16' cy='13' r='5' fill='%23111315'/%3E%3Cpath d='M6 27c1-6 5-9 10-9s9 3 10 9z' fill='%23111315'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f28500'/%3E%3Ccircle cx='16' cy='13' r='5' fill='white'/%3E%3Cpath d='M6 27c1-6 5-9 10-9s9 3 10 9z' fill='white'/%3E%3C/svg%3E">
 
 <style>
 :root {
-  color-scheme: dark;
-
-  /* WARNA UTAMA */
-  --bg: #111315;
-  --card: #1d2023;
-  --card-hover: #272b2e;
-  --border: #34383c;
-
-  /* WARNA AKSEN ORANGE */
-  --accent: #f28500;
-  --accent-light: #ffa52b;
-  --accent-dark: #a95000;
-
-  /* WARNA TEKS */
-  --text: #f5f5f7;
-  --muted: #a5a8ae;
+  color-scheme: light;
+  --bg: #e9eaed;
+  --card: #f4f4f6;
+  --card-border: #d5d6da;
+  --text: #191b1e;
+  --muted: #777b82;
+  --charcoal: #24272b;
+  --charcoal-hover: #34383d;
+  --orange: #f28500;
+  --orange-hover: #ff9a16;
 }
 
 * {
@@ -35,19 +31,19 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI",
     Roboto, Arial, sans-serif;
-  min-height: 100vh;
 }
 
 /* HEADER */
 
 header {
   padding: 22px 7%;
-  border-bottom: 1px solid #25282c;
   background: var(--bg);
+  border-bottom: 1px solid #d7d8dc;
 }
 
 .logo {
@@ -57,7 +53,7 @@ header {
 }
 
 .logo span {
-  color: var(--accent);
+  color: var(--orange);
 }
 
 /* MAIN */
@@ -89,9 +85,9 @@ main {
 
 .upload {
   display: block;
-  border: 2px dashed #55504a;
-  background: #1b1d20;
-  border-radius: 16px;
+  border: 2px dashed #a7a9ae;
+  background: #f0f0f2;
+  border-radius: 18px;
   padding: 30px 16px;
   text-align: center;
   cursor: pointer;
@@ -101,15 +97,14 @@ main {
 .upload:hover,
 .upload.drag,
 .upload:focus-within {
-  border-color: var(--accent);
-  background: #25221e;
-  box-shadow: 0 0 18px rgba(242,133,0,.07);
+  border-color: var(--orange);
+  background: #f5f2ed;
 }
 
 .upload .symbol {
-  font-size: 34px;
+  font-size: 38px;
+  color: var(--orange);
   margin-bottom: 10px;
-  color: var(--accent);
 }
 
 .upload strong {
@@ -133,21 +128,21 @@ input[type=file] {
 /* BUTTONS */
 
 .actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1.35fr 1.1fr .85fr;
+  gap: 10px;
   margin: 20px 0 12px;
+  align-items: stretch;
 }
 
 button {
   border: 0;
-  border-radius: 10px;
-  padding: 13px 22px;
-  font-weight: 700;
-  font-size: 14px;
+  border-radius: 12px;
+  padding: 11px 10px;
+  font-weight: 750;
+  font-size: 13px;
   cursor: pointer;
-  transition: .2s;
+  transition: background .2s, transform .2s;
   font-family: inherit;
 }
 
@@ -156,27 +151,46 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 50px;
+  min-width: 0;
+  width: 100%;
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.2;
+}
+
 .primary {
-  background: var(--accent);
-  color: #17130e;
+  background: var(--orange);
+  color: #171717;
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--accent-light);
+  background: var(--orange-hover);
 }
 
 .secondary {
-  background: #292c30;
-  color: #e9e9ed;
-  border: 1px solid #3a3e42;
+  background: var(--charcoal);
+  color: #fff;
 }
 
 .secondary:hover:not(:disabled) {
-  background: #35393d;
+  background: var(--charcoal-hover);
+}
+
+.btn-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: block;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-light);
+  outline: 3px solid var(--orange);
   outline-offset: 3px;
 }
 
@@ -188,9 +202,9 @@ button:disabled {
   align-items: center;
   gap: 10px 18px;
   flex-wrap: wrap;
-  margin: 6px 0 14px;
-  font-size: 13px;
-  color: #c1c3c9;
+  margin: 18px 0 8px;
+  font-size: 14px;
+  color: #42454a;
 }
 
 .swatches {
@@ -201,18 +215,18 @@ button:disabled {
 
 .sw {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   min-width: 0;
   padding: 0;
   border-radius: 50%;
-  border: 2px solid #484b50;
+  border: 2px solid #a9aaae;
   position: relative;
 }
 
 .sw[aria-pressed=true] {
-  border-color: var(--accent-light);
-  box-shadow: 0 0 0 2px var(--accent-dark);
+  border: 3px solid var(--orange);
+  box-shadow: 0 0 0 2px rgba(242,133,0,.16);
 }
 
 .sw.t {
@@ -256,7 +270,9 @@ label.chk {
 }
 
 label.chk input {
-  accent-color: var(--accent);
+  accent-color: var(--orange);
+  width: 18px;
+  height: 18px;
 }
 
 /* STATUS */
@@ -269,12 +285,12 @@ label.chk input {
 }
 
 .status.err {
-  color: #ff9aa8;
+  color: #c83242;
 }
 
 .bar {
   height: 6px;
-  background: #292c30;
+  background: #d0d1d5;
   border-radius: 3px;
   margin: 8px auto 18px;
   max-width: 420px;
@@ -286,20 +302,21 @@ label.chk input {
   display: block;
   height: 100%;
   width: 0;
-  background: var(--accent);
+  background: var(--orange);
   transition: width .2s;
 }
 
-/* LOGO */
+/* GRAFFITI LOGO */
 
 .brand-logo {
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100%;
-  margin: 12px auto 24px;
-  padding: 8px 0;
+  margin: 34px auto;
+  padding: 0;
   overflow: visible;
+  transform: translateY(-26px);
 }
 
 .brand-logo img {
@@ -308,11 +325,8 @@ label.chk input {
   max-width: 55%;
   height: auto;
   object-fit: contain;
-
-  /* ANIMASI ZOOM LEMBUT */
+  transform-origin: 50% 50%;
   animation: logoBreathing 2.5s ease-in-out infinite;
-  transform-origin: center center;
-  will-change: transform;
 }
 
 @keyframes logoBreathing {
@@ -324,8 +338,6 @@ label.chk input {
     transform: scale(1.04);
   }
 }
-
-/* MENGHORMATI PENGATURAN REDUCE MOTION */
 
 @media (prefers-reduced-motion: reduce) {
   .brand-logo img {
@@ -343,22 +355,33 @@ label.chk input {
 
 .panel {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 17px;
+  padding: 16px;
   min-width: 0;
+  box-shadow: 0 3px 12px rgba(0,0,0,.035);
 }
 
 .panel h3 {
-  font-size: 14px;
-  margin: 0 0 12px;
-  color: #e6e6e9;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 17px;
+  margin: 0 0 14px;
+  color: var(--text);
+}
+
+.panel-icon {
+  width: 29px;
+  height: 29px;
+  flex: none;
+  color: #292d32;
 }
 
 .preview {
   height: 360px;
-  border-radius: 9px;
-  background: #0b0c0e;
+  border-radius: 12px;
+  background: #101113;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -383,7 +406,7 @@ label.chk input {
 }
 
 .placeholder {
-  color: #777b82;
+  color: #92959b;
   font-size: 13px;
   text-align: center;
   padding: 15px;
@@ -393,14 +416,14 @@ label.chk input {
 
 footer {
   text-align: center;
-  color: #858990;
+  color: #777b82;
   font-size: 12px;
   padding: 20px;
   line-height: 1.7;
 }
 
 footer a {
-  color: var(--accent-light);
+  color: #bd6500;
   text-decoration: none;
 }
 
@@ -411,7 +434,6 @@ footer a:hover {
 /* RESPONSIVE */
 
 @media(max-width:700px) {
-
   header {
     padding: 18px 5%;
   }
@@ -428,13 +450,28 @@ footer a:hover {
     height: 300px;
   }
 
+  .actions {
+    grid-template-columns: 1.35fr 1.1fr .85fr;
+    gap: 7px;
+  }
+
   .actions button {
-    flex: 1;
-    min-width: 130px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 9px 5px;
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .btn-icon {
+    width: 17px;
+    height: 17px;
+    flex-basis: 17px;
   }
 
   .brand-logo {
-    margin: 10px auto 20px;
+    margin: 34px auto;
+    transform: translateY(-26px);
   }
 
   .brand-logo img {
@@ -443,6 +480,24 @@ footer a:hover {
   }
 }
 
+@media(max-width:360px) {
+  .actions {
+    grid-template-columns: 1.35fr 1.1fr .85fr;
+    gap: 5px;
+  }
+
+  .actions button {
+    padding: 8px 3px;
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .btn-icon {
+    width: 15px;
+    height: 15px;
+    flex-basis: 15px;
+  }
+}
 </style>
 </head>
 
@@ -459,49 +514,72 @@ footer a:hover {
     <p>Berjalan di browser Anda. Foto tidak diunggah ke server mana pun.</p>
   </section>
 
+  <!-- UPLOAD -->
   <label class="upload" id="uploadArea" for="fileInput">
     <div class="symbol" aria-hidden="true">＋</div>
     <strong>Pilih, jatuhkan, atau tempel (Ctrl+V) gambar di sini</strong>
     <small>Format JPG, PNG, atau WEBP</small>
   </label>
 
-  <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp">
+  <input id="fileInput" type="file"
+    accept="image/png,image/jpeg,image/webp">
 
+  <!-- BUTTONS -->
   <div class="actions">
-    <button class="primary" id="removeBtn" disabled>Hapus Background</button>
-    <button class="secondary" id="downloadBtn" disabled>Unduh PNG</button>
-    <button class="secondary" id="resetBtn" disabled>Reset</button>
+
+    <button class="primary" id="removeBtn" disabled>
+      Hapus Background
+    </button>
+
+    <button class="secondary" id="downloadBtn" disabled>
+      <svg class="btn-icon" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <path d="m7 10 5 5 5-5"/>
+        <path d="M12 15V3"/>
+      </svg>
+      Unduh PNG
+    </button>
+
+    <button class="secondary" id="resetBtn" disabled>
+      <svg class="btn-icon" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2.3"
+        stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="M3 11a9 9 0 1 1 2.64 6.36"/>
+        <path d="M3 4v7h7"/>
+      </svg>
+      Reset
+    </button>
+
   </div>
 
+  <!-- BACKGROUND OPTIONS -->
   <div class="options">
 
-    <div class="swatches" role="group" aria-label="Latar belakang pratinjau dan unduhan">
+    <div class="swatches" role="group"
+      aria-label="Latar belakang pratinjau dan unduhan">
 
       <span>Latar:</span>
 
-      <button class="sw t"
-        data-bg="transparent"
-        aria-pressed="true"
-        aria-label="Transparan"
+      <button class="sw t" data-bg="transparent"
+        aria-pressed="true" aria-label="Transparan"
         title="Transparan"></button>
 
-      <button class="sw w"
-        data-bg="#ffffff"
-        aria-pressed="false"
-        aria-label="Putih"
+      <button class="sw w" data-bg="#ffffff"
+        aria-pressed="false" aria-label="Putih"
         title="Putih"></button>
 
-      <button class="sw b"
-        data-bg="#000000"
-        aria-pressed="false"
-        aria-label="Hitam"
+      <button class="sw b" data-bg="#000000"
+        aria-pressed="false" aria-label="Hitam"
         title="Hitam"></button>
 
-      <span class="sw c" title="Pilih warna" style="display:inline-block">
-        <input type="color"
-          id="bgColor"
-          value="#f28500"
-          aria-label="Warna latar kustom">
+      <span class="sw c" title="Pilih warna"
+        style="display:inline-block">
+        <input type="color" id="bgColor"
+          value="#f28500" aria-label="Warna latar kustom">
       </span>
 
     </div>
@@ -513,24 +591,35 @@ footer a:hover {
 
   </div>
 
-  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <!-- STATUS -->
+  <div class="status" id="status"
+    role="status" aria-live="polite"></div>
 
   <div class="bar" id="bar">
     <i id="barFill"></i>
   </div>
 
-  <!-- LOGO -->
+  <!-- LOGO GRAFFITI -->
   <div class="brand-logo">
-    <img
-      src="removebg-studio-logo.png"
-      alt="Logo RemoveBG Studio"
-    >
+    <img src="removebg-studio-logo.png"
+      alt="Logo graffiti RemoveBG Studio">
   </div>
 
+  <!-- PREVIEW PANELS -->
   <section class="panels">
 
     <div class="panel">
-      <h3>Foto Asli</h3>
+      <h3>
+        <svg class="panel-icon" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+        Foto Asli
+      </h3>
 
       <div class="preview" id="originalPreview">
         <div class="placeholder">
@@ -540,7 +629,16 @@ footer a:hover {
     </div>
 
     <div class="panel">
-      <h3>Hasil</h3>
+      <h3>
+        <svg class="panel-icon" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+        </svg>
+        Hasil
+      </h3>
 
       <div class="preview checker" id="resultPreview">
         <div class="placeholder">
@@ -559,11 +657,12 @@ footer a:hover {
 </footer>
 
 <noscript>
-  <p style="text-align:center;color:#ff9aa8">
+  <p style="text-align:center;color:#c83242">
     Aktifkan JavaScript untuk menggunakan aplikasi ini.
   </p>
 </noscript>
 
+<!-- APP ASLI, TIDAK DIUBAH -->
 <script type="module" src="app.js"></script>
 
 </body>
