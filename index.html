@@ -307,27 +307,23 @@ label.chk input {
 }
 
 /* GRAFFITI LOGO */
-
 .brand-logo {
   width: 100%;
+  height: 112px;
   display: flex;
   justify-content: center;
   align-items: center;
-
-  /* Atur jarak logo dari tools dan panel */
-  margin: 0 auto 0;
+  margin: 8px auto;
   padding: 0;
-
-  overflow: visible;
+  overflow: hidden;
 }
 
 .brand-logo img {
   display: block;
   width: 190px;
-  max-width: 55%;
-  height: auto;
-  object-fit: contain;
-
+  height: 112px;
+  object-fit: cover;
+  object-position: center;
   transform-origin: center;
   animation: logoBreathing 2.5s ease-in-out infinite;
 }
@@ -345,6 +341,20 @@ label.chk input {
 @media (prefers-reduced-motion: reduce) {
   .brand-logo img {
     animation: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .brand-logo {
+    height: 105px;
+    margin: 6px auto;
+    padding: 0;
+    transform: none;
+  }
+
+  .brand-logo img {
+    width: 175px;
+    height: 105px;
   }
 }
 
